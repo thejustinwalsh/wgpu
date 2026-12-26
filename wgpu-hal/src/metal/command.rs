@@ -892,6 +892,14 @@ impl crate::CommandEncoder for super::CommandEncoder {
         offset: wgt::BufferAddress,
         _: wgt::BufferSize, // Metal doesn't support queries that are bigger than a single element are not supported
     ) {
+        if let Some((event, last_value)) = &set.resolve_barrier {
+            // Events can only be encoded between encoders.
+            self.leave_blit();
+            let value = last_value.fetch_add(1, atomic::Ordering::Relaxed) + 1;
+            let cmd_buf = self.raw_cmd_buf.as_ref().unwrap();
+            cmd_buf.encodeSignalEvent_value(event.as_ref(), value);
+            cmd_buf.encodeWaitForEvent_value(event.as_ref(), value);
+        }
         let encoder = self.enter_blit();
         match set.ty {
             wgt::QueryType::Occlusion => {

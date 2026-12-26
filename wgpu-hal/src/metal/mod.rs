@@ -1352,6 +1352,12 @@ pub struct QuerySet {
     raw_buffer: Retained<ProtocolObject<dyn MTLBuffer>>,
     //Metal has a custom buffer for counters.
     counter_sample_buffer: Option<Retained<ProtocolObject<dyn MTLCounterSampleBuffer>>>,
+    /// Makes resolving timestamps wait for the passes that write them. Metal does
+    /// not track hazards on a counter sample buffer.
+    resolve_barrier: Option<(
+        Retained<ProtocolObject<dyn MTLSharedEvent>>,
+        Arc<atomic::AtomicU64>,
+    )>,
     ty: wgt::QueryType,
 }
 

@@ -2162,6 +2162,7 @@ impl crate::Device for super::Device {
                     Ok(super::QuerySet {
                         raw_buffer,
                         counter_sample_buffer: None,
+                        resolve_barrier: None,
                         ty: desc.ty,
                     })
                 }
@@ -2206,6 +2207,9 @@ impl crate::Device for super::Device {
                     Ok(super::QuerySet {
                         raw_buffer: destination_buffer,
                         counter_sample_buffer: Some(counter_sample_buffer),
+                        resolve_barrier: device
+                            .newSharedEvent()
+                            .map(|event| (event, Default::default())),
                         ty: desc.ty,
                     })
                 }
